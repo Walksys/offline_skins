@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "offlineskins",
+  "version": "${version}",
+  "name": "Offline Skins",
+  "description": "Loads username-named local skins/capes and optionally relays them on modded offline servers.",
+  "authors": ["Walksys"],
+  "contact": {
+    "homepage": "https://github.com/Walksys/offline_skins",
+    "sources": "https://github.com/Walksys/offline_skins",
+    "issues": "https://github.com/Walksys/offline_skins/issues"
+  },
+  "icon": "assets/offlineskins/icon.png",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.example.offlineskins.OfflineSkinsMod"],
+    "client": ["com.example.offlineskins.client.OfflineSkinsClient"]
+  },
+  "mixins": [
+    {
+      "config": "offlineskins.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
