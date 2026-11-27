@@ -136,7 +136,7 @@ public final class SkinFileLoader {
 
     private boolean detectSlim(byte[] bytes) {
         try (NativeImage image = NativeImage.read(bytes)) {
-            return (image.getPixel(54, 20) >>> 24) == 0;
+            return (image.getPixelRGBA(54, 20) >>> 24) == 0;
         } catch (Exception exception) {
             OfflineSkinsMod.LOGGER.warn("Could not inspect skin model pixels in {}", root, exception);
             return false;

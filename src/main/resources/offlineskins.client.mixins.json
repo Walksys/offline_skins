@@ -5,8 +5,7 @@
   "refmap": "client-offlineskins.refmap.json",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "PlayerInfoMixin",
-    "SkinTextureDownloaderAccessor"
+    "PlayerInfoMixin"
   ],
   "injectors": {
     "defaultRequire": 1

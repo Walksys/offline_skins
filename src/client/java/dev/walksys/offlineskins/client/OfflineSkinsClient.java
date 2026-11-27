@@ -13,10 +13,8 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping.Category;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.HashMap;
@@ -37,7 +35,7 @@ public final class OfflineSkinsClient implements ClientModInitializer {
         loader = new SkinFileLoader(Minecraft.getInstance().gameDirectory.toPath());
         localName = Minecraft.getInstance().getUser().getName();
         reloadLocal(true);
-        Category category = Category.register(Identifier.fromNamespaceAndPath(OfflineSkinsMod.MOD_ID, "main"));
+        String category = "key.categories." + OfflineSkinsMod.MOD_ID;
         reloadKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.offlineskins.reload", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
         registerCommands();
         ClientPlayNetworking.registerGlobalReceiver(SkinSyncPayload.TYPE, (payload, context) ->
