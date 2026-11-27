@@ -5,11 +5,11 @@ import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public record SkinSyncPayload(String username, boolean cape, boolean slim, boolean remove, byte[] png) implements CustomPacketPayload {
     public static final int MAX_BYTES = SkinUploadPayload.MAX_BYTES;
-    public static final Type<SkinSyncPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(OfflineSkinsMod.MOD_ID, "skin_sync"));
+    public static final Type<SkinSyncPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(OfflineSkinsMod.MOD_ID, "skin_sync"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SkinSyncPayload> CODEC = StreamCodec.of(
             (buf, value) -> {
                 if (value.png.length > MAX_BYTES || (value.remove && value.png.length != 0) || (!value.remove && value.png.length == 0)) throw new IllegalArgumentException("Invalid skin/cape payload size");

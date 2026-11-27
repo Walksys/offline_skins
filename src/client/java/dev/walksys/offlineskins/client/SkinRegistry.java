@@ -6,10 +6,8 @@ import dev.walksys.offlineskins.server.SkinValidator;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.core.ClientAsset;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.PlayerModelType;
-import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.PlayerSkin;
 
 import java.util.Locale;
 import java.util.Map;
@@ -44,7 +42,7 @@ public final class SkinRegistry {
         }
         String key = username.toLowerCase(Locale.ROOT);
         String kind = cape ? "cape" : "body";
-        Identifier id = Identifier.fromNamespaceAndPath(OfflineSkinsMod.MOD_ID, "skin/" + source + "/" + kind + "/" + key);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(OfflineSkinsMod.MOD_ID, "skin/" + source + "/" + kind + "/" + key);
         NativeImage image = null;
         try {
             image = NativeImage.read(png);
@@ -53,7 +51,7 @@ public final class SkinRegistry {
             }
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.getTextureManager().release(id);
-            minecraft.getTextureManager().register(id, new DynamicTexture(() -> "Offline " + kind + " " + username, image));
+            minecraft.getTextureManager().register(id, new DynamicTexture(image));
             image = null;
             PlayerAssets existing = target.getOrDefault(key, PlayerAssets.EMPTY);
             TextureData data = new TextureData(id, slim, png);
@@ -100,10 +98,10 @@ public final class SkinRegistry {
         TextureData body = first(key, false);
         TextureData cape = first(key, true);
         if (body == null && cape == null) return vanilla;
-        ClientAsset.Texture bodyAsset = body == null ? vanilla.body() : asset(body.texture);
-        ClientAsset.Texture capeAsset = cape == null ? vanilla.cape() : asset(cape.texture);
-        PlayerModelType model = body == null ? vanilla.model() : body.slim ? PlayerModelType.SLIM : PlayerModelType.WIDE;
-        return PlayerSkin.insecure(bodyAsset, capeAsset, vanilla.elytra(), model);
+        ResourceLocation bodyTexture = body == null ? vanilla.texture() : body.texture;
+        ResourceLocation capeTexture = cape == null ? vanilla.capeTexture() : cape.texture;
+        PlayerSkin.Model model = body == null ? vanilla.model() : body.slim ? PlayerSkin.Model.SLIM : PlayerSkin.Model.WIDE;
+        return new PlayerSkin(bodyTexture, vanilla.textureUrl(), capeTexture, vanilla.elytraTexture(), model, vanilla.secure());
     }
 
     private static TextureData first(String key, boolean cape) {
@@ -113,9 +111,6 @@ public final class SkinRegistry {
         return data;
     }
 
-    private static ClientAsset.ResourceTexture asset(Identifier texture) {
-        return new ClientAsset.ResourceTexture(texture, texture);
-    }
 
     public static void removeLocal(String username, boolean cape) { remove(username, cape, LOCAL); }
     public static void removeRemote(String username, boolean cape) { remove(username, cape, REMOTE); }
@@ -157,7 +152,7 @@ public final class SkinRegistry {
         public SharedImage { png = png.clone(); }
         @Override public byte[] png() { return png.clone(); }
     }
-    private record TextureData(Identifier texture, boolean slim, byte[] png) {
+    private record TextureData(ResourceLocation texture, boolean slim, byte[] png) {
         private TextureData { png = png.clone(); }
     }
     private record PlayerAssets(TextureData body, TextureData cape) {
