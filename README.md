@@ -52,6 +52,19 @@ For live sharing, install the same mod build on the server and on every particip
 
 A client-side file for someone else's username is never relayed as that player's own identity. On each client, a local file takes precedence over a received asset.
 
+## Version releases
+
+Each Minecraft version is built against its own Fabric API and toolchain. Use the JAR matching the Minecraft version in your launcher; do not mix builds between versions.
+
+| Minecraft | Java | GitHub release | Source |
+|---|---:|---|---|
+| 1.20.1 | 17 | [1.0.0](https://github.com/Walksys/offline_skins/releases/tag/mc-1.20.1-v1.0.0) | [release/mc-1.20.1](https://github.com/Walksys/offline_skins/tree/release/mc-1.20.1) |
+| 1.21.1 | 21 | [1.0.0](https://github.com/Walksys/offline_skins/releases/tag/mc-1.21.1-v1.0.0) | [release/mc-1.21.1](https://github.com/Walksys/offline_skins/tree/release/mc-1.21.1) |
+| 1.21.4 | 21 | [1.0.0](https://github.com/Walksys/offline_skins/releases/tag/mc-1.21.4-v1.0.0) | [release/mc-1.21.4](https://github.com/Walksys/offline_skins/tree/release/mc-1.21.4) |
+| 1.21.5 | 21 | [1.0.0](https://github.com/Walksys/offline_skins/releases/tag/mc-1.21.5-v1.0.0) | [release/mc-1.21.5](https://github.com/Walksys/offline_skins/tree/release/mc-1.21.5) |
+| 1.21.11 | 21 | [1.1.0](https://github.com/Walksys/offline_skins/releases/tag/v1.1.0) | [main](https://github.com/Walksys/offline_skins/tree/main) |
+| 26.1 | 25 | [1.0.0](https://github.com/Walksys/offline_skins/releases/tag/mc-26.1-v1.0.0) | [release/mc-26.1](https://github.com/Walksys/offline_skins/tree/release/mc-26.1) |
+
 ## Build from source
 
 Install Java 21 and run `./gradlew clean test build`. The distributable JAR is written to `build/libs/`. This release uses Gradle Wrapper 8.14.3, Fabric Loom 1.13.6, Fabric Loader 0.20.1, and Fabric API 0.141.6+1.21.11.
