@@ -15,8 +15,8 @@ public final class OfflineSkinsMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        PayloadTypeRegistry.playC2S().register(SkinUploadPayload.TYPE, SkinUploadPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(SkinSyncPayload.TYPE, SkinSyncPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SkinUploadPayload.TYPE, SkinUploadPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(SkinSyncPayload.TYPE, SkinSyncPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SkinUploadPayload.TYPE, SkinRelay::receiveUpload);
         SkinRelay.registerLifecycle();
         LOGGER.info("Offline Skins common networking initialized");
