@@ -6,6 +6,8 @@ import dev.walksys.offlineskins.network.SkinUploadPayload;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.Unpooled;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -21,9 +23,8 @@ public final class SkinRelay {
 
     private SkinRelay() { }
 
-    public static void receiveUpload(SkinUploadPayload payload, ServerPlayNetworking.Context context) {
-        ServerPlayer sender = context.player();
-        String actualName = sender.getGameProfile().name();
+    public static void receiveUpload(SkinUploadPayload payload, ServerPlayer sender, MinecraftServer server) {
+        String actualName = sender.getGameProfile().getName();
         if (!SkinValidator.isValidUsername(actualName) || !actualName.equalsIgnoreCase(payload.username())) {
             OfflineSkinsMod.LOGGER.warn("Rejected skin/cape upload with mismatched name from {}", actualName);
             return;
@@ -53,9 +54,9 @@ public final class SkinRelay {
             ASSETS.put(assetKey, asset);
         }
         SkinSyncPayload relay = new SkinSyncPayload(asset.username, asset.cape, asset.slim, asset.remove, asset.png);
-        for (ServerPlayer recipient : PlayerLookup.all(context.server())) {
-            if (recipient != sender && ServerPlayNetworking.canSend(recipient, SkinSyncPayload.TYPE)) {
-                ServerPlayNetworking.send(recipient, relay);
+        for (ServerPlayer recipient : PlayerLookup.all(server)) {
+            if (recipient != sender && ServerPlayNetworking.canSend(recipient, OfflineSkinsMod.SYNC_ID)) {
+                send(recipient, relay);
             }
         }
     }
@@ -65,12 +66,12 @@ public final class SkinRelay {
             ServerPlayer joining = handler.player;
             server.execute(() -> {
                 for (StoredAsset asset : ASSETS.values()) {
-                    if (!asset.username.equalsIgnoreCase(joining.getGameProfile().name())) sendIfSupported(joining, asset);
+                    if (!asset.username.equalsIgnoreCase(joining.getGameProfile().getName())) sendIfSupported(joining, asset);
                 }
             });
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            String name = handler.player.getGameProfile().name().toLowerCase(Locale.ROOT);
+            String name = handler.player.getGameProfile().getName().toLowerCase(Locale.ROOT);
             server.execute(() -> {
                 ASSETS.keySet().removeIf(key -> key.username.equals(name));
                 LAST_UPLOAD.remove(name + ":skin");
@@ -79,9 +80,10 @@ public final class SkinRelay {
         });
     }
 
+    private static void send(ServerPlayer player, SkinSyncPayload payload) { FriendlyByteBuf buf=new FriendlyByteBuf(Unpooled.buffer()); SkinSyncPayload.write(buf,payload); ServerPlayNetworking.send(player,OfflineSkinsMod.SYNC_ID,buf); }
     private static void sendIfSupported(ServerPlayer recipient, StoredAsset asset) {
-        if (ServerPlayNetworking.canSend(recipient, SkinSyncPayload.TYPE)) {
-            ServerPlayNetworking.send(recipient, new SkinSyncPayload(asset.username, asset.cape, asset.slim, asset.remove, asset.png));
+        if (ServerPlayNetworking.canSend(recipient, OfflineSkinsMod.SYNC_ID)) {
+            send(recipient, new SkinSyncPayload(asset.username, asset.cape, asset.slim, asset.remove, asset.png));
         }
     }
 

@@ -13,10 +13,10 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.KeyMapping.Category;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.HashMap;
@@ -37,14 +37,12 @@ public final class OfflineSkinsClient implements ClientModInitializer {
         loader = new SkinFileLoader(Minecraft.getInstance().gameDirectory.toPath());
         localName = Minecraft.getInstance().getUser().getName();
         reloadLocal(true);
-        Category category = Category.register(Identifier.fromNamespaceAndPath(OfflineSkinsMod.MOD_ID, "main"));
-        reloadKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.offlineskins.reload", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
+        reloadKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.offlineskins.reload", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F6, "key.categories.misc"));
         registerCommands();
-        ClientPlayNetworking.registerGlobalReceiver(SkinSyncPayload.TYPE, (payload, context) ->
-                Minecraft.getInstance().execute(() -> {
+        ClientPlayNetworking.registerGlobalReceiver(OfflineSkinsMod.SYNC_ID, (client, handler, buf, responder) -> { SkinSyncPayload payload=SkinSyncPayload.read(buf); client.execute(() -> {
                     if (payload.remove()) SkinRegistry.removeRemote(payload.username(), payload.cape());
                     else SkinRegistry.registerRemote(payload.username(), payload.png(), payload.slim(), payload.cape());
-                }));
+                }); });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             localName = client.getUser().getName();
             reloadLocal(true);
@@ -128,8 +126,8 @@ public final class OfflineSkinsClient implements ClientModInitializer {
 
     private static void sendAsset(String username, boolean cape, boolean slim, boolean remove, byte[] png) {
         if (Minecraft.getInstance().getConnection() != null
-                && ClientPlayNetworking.canSend(SkinUploadPayload.TYPE)) {
-            ClientPlayNetworking.send(new SkinUploadPayload(username, cape, slim, remove, png));
+                && ClientPlayNetworking.canSend(OfflineSkinsMod.UPLOAD_ID)) {
+            { net.minecraft.network.FriendlyByteBuf buf=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer()); SkinUploadPayload.write(buf,new SkinUploadPayload(username,cape,slim,remove,png)); ClientPlayNetworking.send(OfflineSkinsMod.UPLOAD_ID,buf); }
         }
     }
 
@@ -157,7 +155,7 @@ public final class OfflineSkinsClient implements ClientModInitializer {
             OfflineSkinsMod.LOGGER.info("Loaded local {} {} for {}", skin.cape() ? "cape" : "skin", skin.path().getFileName(), skin.owner());
             if (localName != null && key.username().equals(localName.toLowerCase(Locale.ROOT))
                     && Minecraft.getInstance().getConnection() != null
-                    && ClientPlayNetworking.canSend(SkinUploadPayload.TYPE)) {
+                    && ClientPlayNetworking.canSend(OfflineSkinsMod.UPLOAD_ID)) {
                 sendAsset(localName, skin.cape(), skin.slim(), false, skin.bytes());
             }
         }

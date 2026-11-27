@@ -2,12 +2,10 @@
 
 ![Offline Skins icon](src/main/resources/assets/offlineskins/icon.png)
 
-Offline Skins is a Fabric mod for Minecraft Java Edition. It loads username-named PNG skins and capes from separate folders and can relay each player's own assets to other modded clients through a modded server.
+Fabric mod for **Minecraft Java Edition 1.20.1**. It loads local player skins and capes and can relay each player's own assets to other modded clients on a modded offline-mode server.
 
-This release targets **Minecraft Java Edition 1.21.11** only.
-
-- **Minecraft:** Java Edition 1.21.11
-- **Java:** 21
+- **Minecraft:** Java Edition 1.20.1 only in this release
+- **Java:** 17
 - **Mod loader:** Fabric Loader
 - **Required library:** Fabric API
 - **License:** MIT
@@ -15,46 +13,38 @@ This release targets **Minecraft Java Edition 1.21.11** only.
 
 ## Install
 
-1. Install Minecraft Java Edition 1.21.11, Java 21, Fabric Loader, and Fabric API.
-2. Download the Minecraft 1.21.11 JAR from [GitHub Releases](https://github.com/Walksys/offline_skins/releases) and put it in the Fabric `mods` folder.
-3. Launch the game once. The mod creates this directory structure in the game directory:
+1. Install Minecraft Java Edition 1.20.1, Java 17, Fabric Loader, and Fabric API.
+2. Download `offline-skins-1.0.0.jar` from [GitHub Releases](https://github.com/Walksys/offline_skins/releases) and put it in the `mods` folder of the Fabric game directory.
+3. Launch the game once. The mod creates this directory structure:
 
    ```text
-   offline_skins/
+   <game directory>/offline_skins/
    ├── skin/
    └── cape/
    ```
 
-4. Place PNGs in the matching folder. Use the player's in-game username as the filename; names are matched without regard to letter case.
+4. Put PNG images into the matching folder. The filename must be the player's in-game username, ignoring upper/lowercase:
 
    ```text
    offline_skins/skin/Steve123.png
    offline_skins/cape/Steve123.png
    ```
 
-5. Press **F6** to reload the files, or wait for the automatic scan. The key can be rebound under **Options → Controls → Key Binds**.
+5. Press **F6** to reload now, or wait for the automatic file scan. The key can be rebound in **Options → Controls → Key Binds**.
 
-Do not put PNGs in the `mods` folder or inside the mod JAR. Skin PNGs must be 64×64 or legacy 64×32. Cape PNGs must be 64×32. Each image must be no larger than 64 KiB. Invalid files are ignored and logged. Optional skin model suffixes are `_slim` and `_classic`, for example `skin/Steve123_slim.png`.
+Do not put PNG images in `mods` or inside the JAR. Skin PNGs must be 64×64 or legacy 64×32. Cape PNGs must be 64×32. Each image must be no larger than 64 KiB. Invalid files are ignored and logged without crashing the client. Optional skin model suffixes are `_slim` and `_classic`, for example `skin/Steve123_slim.png`.
 
-Local files override the named player's appearance only on your client. A file for another username is not uploaded as that player's identity.
-
-## Commands
-
-`/skin set <player>` copies the shareable skin currently known by the mod for a player present in the current world or server. The source player must be using Offline Skins and have a valid skin PNG loaded locally or shared by the server. If a shareable cape is available, it is copied too. Your selected appearance is sent to other modded clients through the server.
-
-`/skin delete` removes your `/skin set` override and restores your own matching local skin and cape, if present, or the normal Minecraft appearance.
-
-The command does not fetch arbitrary Mojang account skins from a username. A normal online or offline player whose skin is not available to Offline Skins as a PNG cannot be copied with this command.
+Files placed in these per-player folders override that player's appearance only on the local client. You can therefore install a skin/cape for yourself or for another player you want to see differently.
 
 ## Multiplayer and offline-mode servers
 
-For live sharing, install the same mod build on the server and on every participating client. Each client uploads only the skin and cape whose filenames match its own in-game username. The server validates those assets and relays them to other modded clients. Offline mode uses the sender's in-game name; an online Mojang UUID is not required. Players without the mod do not receive these custom textures. The server keeps each asset in memory only while its owner remains connected.
+For live sharing, install the same mod build on the server and on every participating client. Each client uploads only the skin and cape whose filenames match its own in-game username. The server validates those assets and relays them to other modded clients. In offline mode, the sender's in-game name is used to associate the assets; an online Mojang UUID is not required. Players without the mod do not receive these custom textures. The server keeps an asset in memory only while its owner remains connected.
 
-A client-side file for someone else's username is never relayed as that player's own identity. On each client, a local file takes precedence over a received asset.
+Local files for another player's username are never relayed as if they were that player's own identity. A local file takes precedence over a received skin or cape on that client.
 
 ## Build from source
 
-Install Java 21 and run `./gradlew clean test build`. The distributable JAR is written to `build/libs/`. This release uses Gradle Wrapper 8.14.3, Fabric Loom 1.13.6, Fabric Loader 0.20.1, and Fabric API 0.141.6+1.21.11.
+Install Java 17 and run `./gradlew clean test build`. The distributable JAR is written to `build/libs/offline-skins-1.0.0.jar`. The build uses Gradle Wrapper 8.14.3, Fabric Loom 1.10.5, Fabric Loader 0.15.11, and Fabric API 0.92.3+1.20.1. These are the pinned dependencies for the 1.20.1 release.
 
 ## Project links
 
