@@ -16,7 +16,7 @@ This release targets **Minecraft Java Edition 1.21.11** only.
 ## Install
 
 1. Install Minecraft Java Edition 1.21.11, Java 21, Fabric Loader, and Fabric API.
-2. Download the Minecraft 1.21.11 JAR from [GitHub Releases](https://github.com/Walksys/offline_skins/releases) and put it in the Fabric `mods` folder.
+2. From the single [Offline Skins 1.0.0 Release](https://github.com/Walksys/offline_skins/releases/tag/v1.0.0), download `offline-skins-1.0.0-1.21.11.jar` and put it in the Fabric `mods` folder. Choose the JAR whose suffix matches your Minecraft version.
 3. Launch the game once. The mod creates this directory structure in the game directory:
 
    ```text
