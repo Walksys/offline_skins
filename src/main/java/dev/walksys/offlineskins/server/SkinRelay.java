@@ -23,7 +23,7 @@ public final class SkinRelay {
 
     public static void receiveUpload(SkinUploadPayload payload, ServerPlayNetworking.Context context) {
         ServerPlayer sender = context.player();
-        String actualName = sender.getGameProfile().name();
+        String actualName = sender.getGameProfile().getName();
         if (!SkinValidator.isValidUsername(actualName) || !actualName.equalsIgnoreCase(payload.username())) {
             OfflineSkinsMod.LOGGER.warn("Rejected skin/cape upload with mismatched name from {}", actualName);
             return;
@@ -65,12 +65,12 @@ public final class SkinRelay {
             ServerPlayer joining = handler.player;
             server.execute(() -> {
                 for (StoredAsset asset : ASSETS.values()) {
-                    if (!asset.username.equalsIgnoreCase(joining.getGameProfile().name())) sendIfSupported(joining, asset);
+                    if (!asset.username.equalsIgnoreCase(joining.getGameProfile().getName())) sendIfSupported(joining, asset);
                 }
             });
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            String name = handler.player.getGameProfile().name().toLowerCase(Locale.ROOT);
+            String name = handler.player.getGameProfile().getName().toLowerCase(Locale.ROOT);
             server.execute(() -> {
                 ASSETS.keySet().removeIf(key -> key.username.equals(name));
                 LAST_UPLOAD.remove(name + ":skin");
