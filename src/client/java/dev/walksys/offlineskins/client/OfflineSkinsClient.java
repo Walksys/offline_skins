@@ -3,13 +3,13 @@ package dev.walksys.offlineskins.client;
 import dev.walksys.offlineskins.OfflineSkinsMod;
 import dev.walksys.offlineskins.network.SkinSyncPayload;
 import dev.walksys.offlineskins.network.SkinUploadPayload;
+import dev.walksys.offlineskins.mixin.client.OptionsAccessor;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
@@ -21,6 +21,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -38,7 +39,11 @@ public final class OfflineSkinsClient implements ClientModInitializer {
         localName = Minecraft.getInstance().getUser().getName();
         reloadLocal(true);
         Category category = Category.register(Identifier.fromNamespaceAndPath(OfflineSkinsMod.MOD_ID, "main"));
-        reloadKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.offlineskins.reload", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
+        reloadKey = new KeyMapping("key.offlineskins.reload", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F6, category);
+        OptionsAccessor options = (OptionsAccessor) Minecraft.getInstance().options;
+        KeyMapping[] keyMappings = options.offlineskins$getKeyMappings();
+        options.offlineskins$setKeyMappings(Arrays.copyOf(keyMappings, keyMappings.length + 1));
+        options.offlineskins$getKeyMappings()[keyMappings.length] = reloadKey;
         registerCommands();
         ClientPlayNetworking.registerGlobalReceiver(SkinSyncPayload.TYPE, (payload, context) ->
                 Minecraft.getInstance().execute(() -> {
@@ -63,28 +68,28 @@ public final class OfflineSkinsClient implements ClientModInitializer {
 
     private static void registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(ClientCommandManager.literal("skin")
-                        .then(ClientCommandManager.literal("set")
-                                .then(ClientCommandManager.argument("player", StringArgumentType.word())
+                dispatcher.register(ClientCommands.literal("skin")
+                        .then(ClientCommands.literal("set")
+                                .then(ClientCommands.argument("player", StringArgumentType.word())
                                         .executes(context -> setFromPlayer(
                                                 context.getSource().getClient(),
                                                 StringArgumentType.getString(context, "player")))))
-                        .then(ClientCommandManager.literal("delete")
+                        .then(ClientCommands.literal("delete")
                                 .executes(context -> deleteCommandSkin(context.getSource().getClient())))));
     }
 
     private static int setFromPlayer(Minecraft client, String sourceName) {
         if (localName == null || client.getConnection() == null) {
-            client.gui.getChat().addMessage(Component.literal("Join a world or server before using /skin set."));
+            client.gui.setOverlayMessage(Component.literal("Join a world or server before using /skin set."), false);
             return 0;
         }
         if (client.getConnection().getPlayerInfo(sourceName) == null) {
-            client.gui.getChat().addMessage(Component.literal("That player is not in the current world/server."));
+            client.gui.setOverlayMessage(Component.literal("That player is not in the current world/server."), false);
             return 0;
         }
         var skin = SkinRegistry.getSharedImage(sourceName, false);
         if (skin.isEmpty()) {
-            client.gui.getChat().addMessage(Component.literal("No shareable PNG skin is available for that player. They need to join with Offline Skins and a skin PNG."));
+            client.gui.setOverlayMessage(Component.literal("No shareable PNG skin is available for that player. They need to join with Offline Skins and a skin PNG."), false);
             return 0;
         }
         SkinRegistry.registerCommand(localName, skin.get().png(), skin.get().slim(), false);
@@ -98,7 +103,7 @@ public final class OfflineSkinsClient implements ClientModInitializer {
         } else {
             sendFallbackOrRemove(localName, true);
         }
-        client.gui.getChat().addMessage(Component.literal("Applied " + sourceName + "'s shared skin to your player and sent it to modded players."));
+        client.gui.setOverlayMessage(Component.literal("Applied " + sourceName + "'s shared skin to your player and sent it to modded players."), false);
         return 1;
     }
 
@@ -107,13 +112,13 @@ public final class OfflineSkinsClient implements ClientModInitializer {
         boolean hadOverride = SkinRegistry.hasCommandOverride(localName, false)
                 || SkinRegistry.hasCommandOverride(localName, true);
         if (!hadOverride) {
-            client.gui.getChat().addMessage(Component.literal("You have no /skin set override to delete."));
+            client.gui.setOverlayMessage(Component.literal("You have no /skin set override to delete."), false);
             return 0;
         }
         SkinRegistry.clearCommand(localName);
         sendFallbackOrRemove(localName, false);
         sendFallbackOrRemove(localName, true);
-        client.gui.getChat().addMessage(Component.literal("Removed your /skin set override. Your own folder skin/cape or normal appearance is restored."));
+        client.gui.setOverlayMessage(Component.literal("Removed your /skin set override. Your own folder skin/cape or normal appearance is restored."), false);
         return 1;
     }
 

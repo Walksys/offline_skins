@@ -2,11 +2,11 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.walksys.offlineskins.mixin.client",
-  "refmap": "client-offlineskins.refmap.json",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "client": [
     "PlayerInfoMixin",
-    "SkinTextureDownloaderAccessor"
+    "SkinTextureDownloaderAccessor",
+    "OptionsAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
