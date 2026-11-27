@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.example.offlineskins.mixin.client",
+  "package": "dev.walksys.offlineskins.mixin.client",
   "refmap": "client-offlineskins.refmap.json",
   "compatibilityLevel": "JAVA_21",
   "client": [

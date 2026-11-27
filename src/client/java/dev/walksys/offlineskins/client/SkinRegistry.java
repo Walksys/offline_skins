@@ -1,8 +1,8 @@
-package com.example.offlineskins.client;
+package dev.walksys.offlineskins.client;
 
-import com.example.offlineskins.OfflineSkinsMod;
-import com.example.offlineskins.mixin.client.SkinTextureDownloaderAccessor;
-import com.example.offlineskins.server.SkinValidator;
+import dev.walksys.offlineskins.OfflineSkinsMod;
+import dev.walksys.offlineskins.mixin.client.SkinTextureDownloaderAccessor;
+import dev.walksys.offlineskins.server.SkinValidator;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -13,32 +13,38 @@ import net.minecraft.world.entity.player.PlayerSkin;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class SkinRegistry {
+    private static final Map<String, PlayerAssets> COMMAND = new ConcurrentHashMap<>();
     private static final Map<String, PlayerAssets> LOCAL = new ConcurrentHashMap<>();
     private static final Map<String, PlayerAssets> REMOTE = new ConcurrentHashMap<>();
 
     private SkinRegistry() { }
 
     public static void registerLocal(String username, byte[] png, boolean slim, boolean cape) {
-        register(username, png, slim, cape, true);
+        register(username, png, slim, cape, LOCAL, "local");
+    }
+
+    public static void registerCommand(String username, byte[] png, boolean slim, boolean cape) {
+        register(username, png, slim, cape, COMMAND, "command");
     }
 
     public static void registerRemote(String username, byte[] png, boolean slim, boolean cape) {
-        register(username, png, slim, cape, false);
+        register(username, png, slim, cape, REMOTE, "remote");
     }
 
-    private static void register(String username, byte[] png, boolean slim, boolean cape, boolean local) {
+    private static void register(String username, byte[] png, boolean slim, boolean cape,
+                                 Map<String, PlayerAssets> target, String source) {
         boolean valid = cape ? SkinValidator.isValidCapePng(png) : SkinValidator.isValidPng(png);
         if (!SkinValidator.isValidUsername(username) || !valid) {
-            OfflineSkinsMod.LOGGER.warn("Refusing invalid {} {} for {}", local ? "local" : "received", cape ? "cape" : "skin", username);
+            OfflineSkinsMod.LOGGER.warn("Refusing invalid {} {} for {}", source, cape ? "cape" : "skin", username);
             return;
         }
         String key = username.toLowerCase(Locale.ROOT);
         String kind = cape ? "cape" : "body";
-        Identifier id = Identifier.fromNamespaceAndPath(OfflineSkinsMod.MOD_ID,
-                "skin/" + (local ? "local/" : "remote/") + kind + "/" + key);
+        Identifier id = Identifier.fromNamespaceAndPath(OfflineSkinsMod.MOD_ID, "skin/" + source + "/" + kind + "/" + key);
         NativeImage image = null;
         try {
             image = NativeImage.read(png);
@@ -49,46 +55,79 @@ public final class SkinRegistry {
             minecraft.getTextureManager().release(id);
             minecraft.getTextureManager().register(id, new DynamicTexture(() -> "Offline " + kind + " " + username, image));
             image = null;
-            PlayerAssets existing = (local ? LOCAL : REMOTE).getOrDefault(key, PlayerAssets.EMPTY);
-            TextureData data = new TextureData(id, slim);
+            PlayerAssets existing = target.getOrDefault(key, PlayerAssets.EMPTY);
+            TextureData data = new TextureData(id, slim, png);
             PlayerAssets updated = cape ? new PlayerAssets(existing.body, data) : new PlayerAssets(data, existing.cape);
-            (local ? LOCAL : REMOTE).put(key, updated);
+            target.put(key, updated);
             TextureData old = cape ? existing.cape : existing.body;
             if (old != null && !old.texture.equals(id)) minecraft.getTextureManager().release(old.texture);
         } catch (Throwable exception) {
             if (image != null) image.close();
-            OfflineSkinsMod.LOGGER.warn("Could not decode/register offline {} for {}", kind, username, exception);
-            remove(username, cape, local);
+            OfflineSkinsMod.LOGGER.warn("Could not decode/register {} for {}", kind, username, exception);
+            remove(username, cape, target);
         }
+    }
+
+    public static Optional<SharedImage> getSharedImage(String username, boolean cape) {
+        if (username == null) return Optional.empty();
+        String key = username.toLowerCase(Locale.ROOT);
+        TextureData data = find(COMMAND, key, cape);
+        if (data == null) data = find(LOCAL, key, cape);
+        if (data == null) data = find(REMOTE, key, cape);
+        return data == null ? Optional.empty() : Optional.of(new SharedImage(data.png, data.slim));
+    }
+
+    private static TextureData find(Map<String, PlayerAssets> source, String key, boolean cape) {
+        PlayerAssets assets = source.get(key);
+        return assets == null ? null : cape ? assets.cape : assets.body;
+    }
+
+    public static Optional<SharedImage> getLocalImage(String username, boolean cape) {
+        if (username == null) return Optional.empty();
+        TextureData data = find(LOCAL, username.toLowerCase(Locale.ROOT), cape);
+        return data == null ? Optional.empty() : Optional.of(new SharedImage(data.png, data.slim));
+    }
+
+    public static void clearCommandCape(String username) { remove(username, true, COMMAND); }
+
+    public static boolean hasCommandOverride(String username, boolean cape) {
+        return find(COMMAND, username.toLowerCase(Locale.ROOT), cape) != null;
     }
 
     public static PlayerSkin apply(String username, PlayerSkin vanilla) {
         if (username == null || vanilla == null) return vanilla;
         String key = username.toLowerCase(Locale.ROOT);
-        PlayerAssets local = LOCAL.getOrDefault(key, PlayerAssets.EMPTY);
-        PlayerAssets remote = REMOTE.getOrDefault(key, PlayerAssets.EMPTY);
-        TextureData body = local.body != null ? local.body : remote.body;
-        TextureData cape = local.cape != null ? local.cape : remote.cape;
+        TextureData body = first(key, false);
+        TextureData cape = first(key, true);
         if (body == null && cape == null) return vanilla;
         ClientAsset.Texture bodyAsset = body == null ? vanilla.body() : asset(body.texture);
         ClientAsset.Texture capeAsset = cape == null ? vanilla.cape() : asset(cape.texture);
-        PlayerModelType model = body == null ? vanilla.model()
-                : body.slim ? PlayerModelType.SLIM : PlayerModelType.WIDE;
+        PlayerModelType model = body == null ? vanilla.model() : body.slim ? PlayerModelType.SLIM : PlayerModelType.WIDE;
         return PlayerSkin.insecure(bodyAsset, capeAsset, vanilla.elytra(), model);
     }
 
+    private static TextureData first(String key, boolean cape) {
+        TextureData data = find(COMMAND, key, cape);
+        if (data == null) data = find(LOCAL, key, cape);
+        if (data == null) data = find(REMOTE, key, cape);
+        return data;
+    }
+
     private static ClientAsset.ResourceTexture asset(Identifier texture) {
-        // In 1.21.11, the one-argument ResourceTexture constructor derives "textures/<id>.png".
-        // DynamicTexture is registered under the direct id, so provide that texture path explicitly.
         return new ClientAsset.ResourceTexture(texture, texture);
     }
 
-    public static void removeLocal(String username, boolean cape) { remove(username, cape, true); }
+    public static void removeLocal(String username, boolean cape) { remove(username, cape, LOCAL); }
+    public static void removeRemote(String username, boolean cape) { remove(username, cape, REMOTE); }
 
-    private static void remove(String username, boolean cape, boolean local) {
+    public static void clearCommand(String username) {
+        remove(username, false, COMMAND);
+        remove(username, true, COMMAND);
+    }
+
+    private static void remove(String username, boolean cape, Map<String, PlayerAssets> target) {
         if (username == null) return;
         String key = username.toLowerCase(Locale.ROOT);
-        Map<String, PlayerAssets> target = local ? LOCAL : REMOTE;
         PlayerAssets existing = target.get(key);
         if (existing == null) return;
         TextureData removed = cape ? existing.cape : existing.body;
@@ -99,8 +138,10 @@ public final class SkinRegistry {
     }
 
     public static void clearAll() {
+        releaseAll(COMMAND);
         releaseAll(LOCAL);
         releaseAll(REMOTE);
+        COMMAND.clear();
         LOCAL.clear();
         REMOTE.clear();
     }
@@ -112,7 +153,13 @@ public final class SkinRegistry {
         }
     }
 
-    private record TextureData(Identifier texture, boolean slim) { }
+    public record SharedImage(byte[] png, boolean slim) {
+        public SharedImage { png = png.clone(); }
+        @Override public byte[] png() { return png.clone(); }
+    }
+    private record TextureData(Identifier texture, boolean slim, byte[] png) {
+        private TextureData { png = png.clone(); }
+    }
     private record PlayerAssets(TextureData body, TextureData cape) {
         private static final PlayerAssets EMPTY = new PlayerAssets(null, null);
     }

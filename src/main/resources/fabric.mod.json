@@ -14,8 +14,8 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.example.offlineskins.OfflineSkinsMod"],
-    "client": ["com.example.offlineskins.client.OfflineSkinsClient"]
+    "main": ["dev.walksys.offlineskins.OfflineSkinsMod"],
+    "client": ["dev.walksys.offlineskins.client.OfflineSkinsClient"]
   },
   "mixins": [
     {

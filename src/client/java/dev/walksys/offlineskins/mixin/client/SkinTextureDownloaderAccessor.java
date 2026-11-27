@@ -1,4 +1,4 @@
-package com.example.offlineskins.mixin.client;
+package dev.walksys.offlineskins.mixin.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.renderer.texture.SkinTextureDownloader;

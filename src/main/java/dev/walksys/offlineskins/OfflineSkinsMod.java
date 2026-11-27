@@ -1,8 +1,8 @@
-package com.example.offlineskins;
+package dev.walksys.offlineskins;
 
-import com.example.offlineskins.network.SkinSyncPayload;
-import com.example.offlineskins.network.SkinUploadPayload;
-import com.example.offlineskins.server.SkinRelay;
+import dev.walksys.offlineskins.network.SkinSyncPayload;
+import dev.walksys.offlineskins.network.SkinUploadPayload;
+import dev.walksys.offlineskins.server.SkinRelay;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;

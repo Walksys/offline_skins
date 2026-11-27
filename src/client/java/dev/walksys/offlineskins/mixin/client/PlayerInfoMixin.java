@@ -1,6 +1,6 @@
-package com.example.offlineskins.mixin.client;
+package dev.walksys.offlineskins.mixin.client;
 
-import com.example.offlineskins.client.SkinRegistry;
+import dev.walksys.offlineskins.client.SkinRegistry;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.entity.player.PlayerSkin;

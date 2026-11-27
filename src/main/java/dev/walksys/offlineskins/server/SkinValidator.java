@@ -1,4 +1,4 @@
-package com.example.offlineskins.server;
+package dev.walksys.offlineskins.server;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
