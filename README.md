@@ -36,6 +36,12 @@ Do not put PNG images in `mods` or inside the JAR. Skin PNGs must be 64×64 or l
 
 Files placed in these per-player folders override that player's appearance only on the local client. You can therefore install a skin/cape for yourself or for another player you want to see differently.
 
+## Commands
+
+`/skin set <player>` copies a shareable PNG skin known to the mod for a player currently in the world or server. The source player must use Offline Skins and have a valid skin PNG available locally or through the server. A shareable cape is copied when available. The selected appearance is sent to other modded clients through a modded server.
+
+`/skin delete` removes your `/skin set` override and restores your own matching local skin and cape, if present, or the normal Minecraft appearance. The command does not fetch arbitrary Mojang account skins by username.
+
 ## Multiplayer and offline-mode servers
 
 For live sharing, install the same mod build on the server and on every participating client. Each client uploads only the skin and cape whose filenames match its own in-game username. The server validates those assets and relays them to other modded clients. In offline mode, the sender's in-game name is used to associate the assets; an online Mojang UUID is not required. Players without the mod do not receive these custom textures. The server keeps an asset in memory only while its owner remains connected.
