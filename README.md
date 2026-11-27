@@ -105,17 +105,6 @@ Useful versioned references: [Fabric 1.21.11 networking guide](https://docs.fabr
 4. Filenames are case-insensitive and files are limited to 64 KiB. The name must match the in-game profile name. Press the mod's reload key (default F6; it can be rebound under **Options → Controls → Key Binds**) or wait for the automatic reload.
 5. A local file named for another player changes that player's appearance only on your client. To share your own skin and cape with other modded players on a supported offline-mode server, install this same mod on your client, their clients, and the server. Clients without the mod do not receive the custom textures. The server caches the assets only until the player disconnects.
 
-## التثبيت والاستخدام (العربية)
-
-1. تحتاج إلى **Minecraft Java Edition 1.21.11** مع Java 21 وFabric Loader وFabric API. هذا المود ليس لإصدار Bedrock.
-2. نزّل `offline-skins-1.0.0.jar` من [صفحة Releases على GitHub](https://github.com/Walksys/offline_skins/releases)، وضعه في مجلد `mods` الخاص بملف تشغيل Fabric. لا تضع صور الجلد أو الكاب داخل مجلد `mods` أو داخل ملف JAR.
-3. شغّل اللعبة مرة واحدة؛ سينشئ المود مجلد `offline_skins` بجانب `mods` داخل مجلد اللعبة المحدد في المشغّل. ضع ملفات PNG داخله:
-   - الجلد: `<اسم_اللاعب>.png`، مثال `Walksys.png`؛ المقاس 64×64 أو 64×32 للجلد القديم.
-   - الكاب: `<اسم_اللاعب>_cape.png`، مثال `Walksys_cape.png`؛ المقاس 64×32.
-   - اختياريًا لتحديد شكل الذراعين: `<اسم_اللاعب>_slim.png` أو `<اسم_اللاعب>_classic.png`.
-4. مطابقة الاسم لا تفرّق بين الأحرف الكبيرة والصغيرة، ويجب أن يطابق اسم اللاعب داخل اللعبة. الحد الأقصى لكل صورة 64 KiB. اضغط F6 لإعادة التحميل؛ ويمكن تغيير الزر من **Options → Controls → Key Binds**، أو انتظر إعادة التحميل التلقائية.
-5. إذا وضعت ملفًا باسم لاعب آخر، فسيظهر التغيير لك أنت فقط. لمزامنة جلدك وكابك مع لاعبين آخرين في خادم offline مدعوم، يجب تثبيت **نفس المود** على جهازك وأجهزة اللاعبين الآخرين والخادم. اللاعب الذي لا يثبت المود لن تصله الصور. يحتفظ الخادم بالصور حتى مغادرة اللاعب.
-
 ## Open source
 
 Licensed under MIT. Source code, issues, and releases: [github.com/Walksys/offline_skins](https://github.com/Walksys/offline_skins). The icon included in the mod is the image supplied by the project owner.
